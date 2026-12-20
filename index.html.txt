@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>برامج العمل</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #0ea5e9;
+      --accent-2: #0284c7;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* شاشة الدخول */
+    .auth-wrap {
+      min-height: 100vh; display: grid; place-items: center; padding: 20px;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.35);
+    }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; }
+    .auth-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    /* التطبيق الرئيسي */
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 22px; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .badge {
+      background: rgba(14,165,233,.18); color: #7dd3fc; border: 1px solid rgba(14,165,233,.4);
+      padding: 3px 10px; border-radius: 999px; font-size: 12px;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .container { max-width: 1200px; margin: 22px auto; padding: 0 16px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    }
+    .grid-form {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 13px; color: #cbd5e1; }
+    input, select, textarea {
+      width: 100%; background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 14px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    button {
+      border: none; border-radius: 9px; padding: 10px 14px; font-size: 14px;
+      cursor: pointer; font-weight: 600; transition: .15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-ghost { background: #334155; color: #f8fafc; }
+    .btn-ghost:hover { background: #475569; }
+    .btn-danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .controls-row {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+      align-items: center; margin-bottom: 12px;
+    }
+    .search-group { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .search-group input { max-width: 320px; }
+    .search-group select { max-width: 190px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      border-bottom: 1px solid var(--border); padding: 11px 10px; text-align: right; vertical-align: top;
+    }
+    th { color: #cbd5e1; background: rgba(15,23,42,.55); white-space: nowrap; }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px;
+      background: rgba(34,197,94,.16); color: #86efac; border: 1px solid rgba(34,197,94,.35);
+    }
+    .pill.db {
+      background: rgba(14,165,233,.16); color: #7dd3fc; border-color: rgba(14,165,233,.35);
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .error-msg { color: #fca5a5; font-size: 13px; margin-top: 8px; }
+    .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+    @media print {
+      header, .panel:first-of-type, .controls-row, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .panel { border: 1px solid #ccc; background: #fff; }
+      th { background: #f1f5f9; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الدخول -->
+  <section id="authScreen" class="auth-wrap">
+    <form id="loginForm" class="auth-card">
+      <h1>برامج العمل</h1>
+      <p>تسجيل الدخول للوصول إلى سجل المواقع والأنظمة</p>
+      <div class="field">
+        <label for="authUser">اسم المستخدم</label>
+        <input id="authUser" type="text" required autocomplete="username" placeholder="مثال: admin" />
+      </div>
+      <div class="field">
+        <label for="authPass">كلمة المرور</label>
+        <input id="authPass" type="password" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%">دخول</button>
+      <div id="authError" class="error-msg"></div>
+      <div class="hint">البيانات الافتراضية لأول مرة: <b>admin</b> / <b>1234</b> (يمكنك تغييرها من الإعدادات بعد الدخول).</div>
+    </form>
+  </section>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="appScreen" class="hidden">
+    <header>
+      <div class="brand">
+        <h1>برامج العمل</h1>
+        <span id="currentUserBadge" class="badge"></span>
+      </div>
+      <div class="toolbar">
+        <button class="btn-ghost btn-sm" onclick="exportCSV()">تصدير CSV / Excel</button>
+        <button class="btn-ghost btn-sm" onclick="document.getElementById('csvFile').click()">استيراد CSV</button>
+        <input id="csvFile" type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+        <button class="btn-ghost btn-sm" onclick="window.print()">طباعة</button>
+        <button class="btn-ghost btn-sm" onclick="openCredModal()">تغيير الدخول</button>
+        <button class="btn-danger btn-sm" onclick="logout()">خروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- نموذج الإضافة / التعديل -->
+      <section class="panel">
+        <h2 id="formTitle" style="margin:0 0 14px; font-size:17px;">إضافة برنامج / موقع جديد</h2>
+        <form id="entryForm">
+          <input type="hidden" id="editId" />
+          <div class="grid-form">
+            <div class="field">
+              <label for="siteName">اسم الموقع *</label>
+              <input id="siteName" type="text" required placeholder="مثال: بوابة السكن" />
+            </div>
+            <div class="field">
+              <label for="progType">نوع البرنامج *</label>
+              <select id="progType" required>
+                <option value="محلي">محلي</option>
+                <option value="قاعدة بيانات">قاعدة بيانات</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="siteUrl">رابط الموقع *</label>
+              <input id="siteUrl" type="url" required placeholder="https://example.com" />
+            </div>
+            <div class="field">
+              <label for="username">اسم المستخدم *</label>
+              <input id="username" type="text" required placeholder="اسم الدخول" />
+            </div>
+            <div class="field">
+              <label for="password">كلمة المرور *</label>
+              <input id="password" type="text" required placeholder="كلمة المرور" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="features">خصائص البرنامج</label>
+            <textarea id="features" placeholder="مثال: صلاحيات، تصدير Excel، نسخ احتياطي، ربط بريد..."></textarea>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" class="btn-primary" id="saveBtn">حفظ السجل</button>
+            <button type="button" class="btn-ghost hidden" id="cancelEditBtn" onclick="resetForm()">إلغاء التعديل</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- جدول السجلات -->
+      <section class="panel">
+        <div class="controls-row">
+          <div class="search-group">
+            <input id="searchInput" type="search" placeholder="بحث بالاسم، الرابط، المستخدم، أو الخصائص..." oninput="renderTable()" />
+            <select id="filterType" onchange="renderTable()">
+              <option value="">كل الأنواع</option>
+              <option value="محلي">محلي</option>
+              <option value="قاعدة بيانات">قاعدة بيانات</option>
+            </select>
+          </div>
+          <div id="countLabel" style="color:var(--muted); font-size:13px;"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم الموقع</th>
+                <th>نوع البرنامج</th>
+                <th>رابط الموقع</th>
+                <th>اسم المستخدم</th>
+                <th>كلمة المرور</th>
+                <th>خصائص البرنامج</th>
+                <th class="no-print">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة تغيير بيانات الدخول -->
+  <dialog id="credDialog" style="background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:20px; width:min(92vw,380px);">
+    <h3 style="margin:0 0 12px;">تحديث اسم المستخدم وكلمة المرور</h3>
+    <div class="field">
+      <label for="newAuthUser">اسم المستخدم الجديد</label>
+      <input id="newAuthUser" type="text" />
+    </div>
+    <div class="field">
+      <label for="newAuthPass">كلمة المرور الجديدة</label>
+      <input id="newAuthPass" type="password" />
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn-ghost btn-sm" onclick="document.getElementById('credDialog').close()">إلغاء</button>
+      <button class="btn-primary btn-sm" onclick="saveCreds()">حفظ</button>
+    </div>
+  </dialog>
+
+  <script>
+    const AUTH_KEY = 'work_programs_auth_v1';
+    const DATA_KEY = 'work_programs_data_v1';
+    const SESSION_KEY = 'work_programs_session_v1';
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function ensureDefaultAuth() {
+      if (!localStorage.getItem(AUTH_KEY)) {
+        const passHash = await sha256('1234');
+        localStorage.setItem(AUTH_KEY, JSON.stringify({ username: 'admin', passHash }));
+      }
+    }
+
+    function getItems() {
+      try { return JSON.parse(localStorage.getItem(DATA_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function setItems(items) {
+      localStorage.setItem(DATA_KEY, JSON.stringify(items));
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await ensureDefaultAuth();
+      const auth = JSON.parse(localStorage.getItem(AUTH_KEY));
+      const u = document.getElementById('authUser').value.trim();
+      const p = document.getElementById('authPass').value;
+      const hash = await sha256(p);
+
+      if (u === auth.username && hash === auth.passHash) {
+        sessionStorage.setItem(SESSION_KEY, u);
+        document.getElementById('authError').textContent = '';
+        showApp(u);
+      } else {
+        document.getElementById('authError').textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+      }
+    });
+
+    function showApp(user) {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('currentUserBadge').textContent = `المستخدم: ${user}`;
+      renderTable();
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.reload();
+    }
+
+    function openCredModal() {
+      const auth = JSON.parse(localStorage.getItem(AUTH_KEY));
+      document.getElementById('newAuthUser').value = auth.username;
+      document.getElementById('newAuthPass').value = '';
+      document.getElementById('credDialog').showModal();
+    }
+
+    async function saveCreds() {
+      const u = document.getElementById('newAuthUser').value.trim();
+      const p = document.getElementById('newAuthPass').value;
+      const current = JSON.parse(localStorage.getItem(AUTH_KEY));
+      if (!u) return alert('أدخل اسم المستخدم');
+      const passHash = p ? await sha256(p) : current.passHash;
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ username: u, passHash }));
+      sessionStorage.setItem(SESSION_KEY, u);
+      document.getElementById('currentUserBadge').textContent = `المستخدم: ${u}`;
+      document.getElementById('credDialog').close();
+      alert('تم تحديث بيانات الدخول.');
+    }
+
+    document.getElementById('entryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const record = {
+        id: editId || crypto.randomUUID(),
+        siteName: document.getElementById('siteName').value.trim(),
+        progType: document.getElementById('progType').value,
+        siteUrl: document.getElementById('siteUrl').value.trim(),
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        features: document.getElementById('features').value.trim()
+      };
+
+      const items = getItems();
+      const idx = items.findIndex(x => x.id === record.id);
+      if (idx >= 0) items[idx] = record;
+      else items.unshift(record);
+
+      setItems(items);
+      resetForm();
+      renderTable();
+    });
+
+    function editItem(id) {
+      const item = getItems().find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('siteName').value = item.siteName;
+      document.getElementById('progType').value = item.progType;
+      document.getElementById('siteUrl').value = item.siteUrl;
+      document.getElementById('username').value = item.username;
+      document.getElementById('password').value = item.password;
+      document.getElementById('features').value = item.features || '';
+      document.getElementById('formTitle').textContent = 'تعديل سجل برنامج';
+      document.getElementById('saveBtn').textContent = 'تحديث السجل';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteItem(id) {
+      if (!confirm('هل تريد حذف هذا السجل؟')) return;
+      setItems(getItems().filter(x => x.id !== id));
+      renderTable();
+    }
+
+    function resetForm() {
+      document.getElementById('entryForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('formTitle').textContent = 'إضافة برنامج / موقع جديد';
+      document.getElementById('saveBtn').textContent = 'حفظ السجل';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function togglePass(id) {
+      const el = document.getElementById(`pass-${id}`);
+      const real = el.dataset.pass;
+      el.textContent = el.dataset.shown === '1' ? '••••••••' : real;
+      el.dataset.shown = el.dataset.shown === '1' ? '0' : '1';
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text);
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('filterType').value;
+      const items = getItems().filter(item => {
+        const matchType = !typeFilter || item.progType === typeFilter;
+        const blob = `${item.siteName} ${item.progType} ${item.siteUrl} ${item.username} ${item.features}`.toLowerCase();
+        return matchType && (!q || blob.includes(q));
+      });
+
+      document.getElementById('countLabel').textContent = `عدد السجلات: ${items.length}`;
+      const tbody = document.getElementById('tableBody');
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">لا توجد سجلات مطابقة.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map((item, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><b>${escapeHtml(item.siteName)}</b></td>
+          <td><span class="pill ${item.progType === 'قاعدة بيانات' ? 'db' : ''}">${escapeHtml(item.progType)}</span></td>
+          <td><a href="${escapeHtml(item.siteUrl)}" target="_blank" rel="noopener" style="color:#38bdf8;">${escapeHtml(item.siteUrl)}</a></td>
+          <td>${escapeHtml(item.username)}</td>
+          <td>
+            <span id="pass-${item.id}" data-pass="${escapeHtml(item.password)}" data-shown="0">••••••••</span>
+            <button class="btn-ghost btn-sm no-print" onclick="togglePass('${item.id}')">إظهار</button>
+          </td>
+          <td>${escapeHtml(item.features || '-')}</td>
+          <td class="actions no-print">
+            <button class="btn-ghost btn-sm" onclick="copyText('${escapeHtml(item.password)}')">نسخ السر</button>
+            <button class="btn-ghost btn-sm" onclick="editItem('${item.id}')">تعديل</button>
+            <button class="btn-danger btn-sm" onclick="deleteItem('${item.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCSV() {
+      const items = getItems();
+      const headers = ['اسم الموقع', 'نوع البرنامج', 'رابط الموقع', 'اسم المستخدم', 'كلمة المرور', 'خصائص البرنامج'];
+      const rows = items.map(x => [x.siteName, x.progType, x.siteUrl, x.username, x.password, x.features || '']);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'برامج_العمل.csv';
+      a.click();
+    }
+
+    function importCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = reader.result.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+        const imported = lines.slice(1).map(line => {
+          const cols = line.match(/("([^"]|"")*"|[^,]*)/g)?.filter((_, idx) => idx % 2 === 0 || false) || [];
+          // تحليل أبسط وآمن للـ CSV
+          const parsed = [];
+          let cur = '', inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQ = !inQ;
+            else if (ch === ',' && !inQ) { parsed.push(cur); cur = ''; }
+            else cur += ch;
+          }
+          parsed.push(cur);
+          if (!parsed[0]) return null;
+          return {
+            id: crypto.randomUUID(),
+            siteName: parsed[0] || '',
+            progType: parsed[1] === 'قاعدة بيانات' ? 'قاعدة بيانات' : 'محلي',
+            siteUrl: parsed[2] || '',
+            username: parsed[3] || '',
+            password: parsed[4] || '',
+            features: parsed[5] || ''
+          };
+        }).filter(Boolean);
+
+        setItems([...imported, ...getItems()]);
+        renderTable();
+        e.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    (async () => {
+      await ensureDefaultAuth();
+      const sessionUser = sessionStorage.getItem(SESSION_KEY);
+      if (sessionUser) showApp(sessionUser);
+    })();
+  </script>
+</body>
+</html>
