@@ -8,16 +8,27 @@
     :root {
       --bg: #0f172a; --card: #1e293b; --card-2: #0b1220;
       --text: #f8fafc; --muted: #94a3b8; --accent: #0ea5e9;
-      --accent-2: #0284c7; --danger: #ef4444; --border: #334155;
+      --accent-2: #0284c7; --danger: #ef4444; --success: #10b981; --border: #334155;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
     .hidden { display: none !important; }
-    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .auth-wrap { flex: 1; display: grid; place-items: center; padding: 20px; }
     .auth-card {
-      width: 100%; max-width: 400px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 14px; padding: 28px;
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.35);
     }
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card-2); padding: 5px; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: transparent; color: var(--muted); padding: 9px;
+      border-radius: 7px; font-size: 13.5px; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
     header {
       background: var(--card); border-bottom: 1px solid var(--border);
       padding: 14px 22px; display: flex; flex-wrap: wrap; gap: 12px;
@@ -30,7 +41,7 @@
       padding: 3px 10px; border-radius: 999px; font-size: 12px;
     }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
-    .container { max-width: 1200px; margin: 22px auto; padding: 0 16px; }
+    .container { max-width: 1200px; width: 100%; margin: 22px auto; padding: 0 16px; flex: 1; }
     .panel {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px; margin-bottom: 18px;
@@ -43,9 +54,10 @@
       border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 14px;
     }
     textarea { min-height: 76px; resize: vertical; }
-    button { border: none; border-radius: 9px; padding: 10px 14px; font-size: 14px; cursor: pointer; font-weight: 600; }
+    button { border: none; border-radius: 9px; padding: 10px 14px; font-size: 14px; cursor: pointer; font-weight: 600; transition: .15s; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-2); }
+    .btn-success { background: var(--success); color: #fff; }
     .btn-ghost { background: #334155; color: #f8fafc; }
     .btn-danger { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
@@ -63,8 +75,17 @@
     }
     .pill.db { background: rgba(14,165,233,.16); color: #7dd3fc; border-color: rgba(14,165,233,.35); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .error-msg { color: #fca5a5; font-size: 13px; margin-top: 8px; }
-    .hint { color: var(--muted); font-size: 12px; margin-top: 10px; }
+    .msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .msg.err { color: #fca5a5; }
+    .msg.ok { color: #6ee7b7; }
+    footer.copyright {
+      text-align: center; padding: 14px 16px; color: var(--muted);
+      font-size: 12.5px; border-top: 1px solid rgba(51,65,85,.6); margin-top: auto;
+    }
+    .auth-footer {
+      margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 12px; color: var(--muted);
+    }
     @media print {
       header, .panel:first-of-type, .controls-row, .no-print { display: none !important; }
       body { background: #fff; color: #000; }
@@ -74,24 +95,51 @@
 <body>
 
   <section id="authScreen" class="auth-wrap">
-    <form id="loginForm" class="auth-card">
-      <h1>برامج العمل</h1>
-      <p style="color:var(--muted); font-size:14px;">تسجيل الدخول للوصول إلى سجل المواقع والأنظمة</p>
-      <div class="field">
-        <label for="authUser">اسم المستخدم</label>
-        <input id="authUser" type="text" required autocomplete="username" />
+    <div class="auth-card">
+      <h1 style="margin:0 0 6px;">برامج العمل</h1>
+      <p style="color:var(--muted); font-size:13.5px; margin:0 0 16px;">مساحة عمل خاصة ومعزولة لكل مستخدم لحفظ الأنظمة والمواقع</p>
+
+      <div class="tabs">
+        <button type="button" id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+        <button type="button" id="tabRegister" class="tab-btn" onclick="switchAuthTab('register')">إنشاء مستخدم جديد</button>
       </div>
-      <div class="field">
-        <label for="authPass">كلمة المرور</label>
-        <input id="authPass" type="password" required autocomplete="current-password" />
-      </div>
-      <button type="submit" class="btn-primary" style="width:100%">دخول</button>
-      <div id="authError" class="error-msg"></div>
-      <div class="hint">الافتراضي لأول مرة: <b>admin</b> / <b>1234</b></div>
-    </form>
+
+      <!-- نموذج تسجيل الدخول -->
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">اسم المستخدم</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="أدخل اسم المستخدم" />
+        </div>
+        <div class="field">
+          <label for="loginPass">كلمة المرور</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="أدخل كلمة المرور" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%" id="loginBtn">دخول</button>
+      </form>
+
+      <!-- نموذج إنشاء مستخدم جديد -->
+      <form id="registerForm" class="hidden">
+        <div class="field">
+          <label for="regUser">اسم المستخدم الجديد *</label>
+          <input id="regUser" type="text" required minlength="3" autocomplete="off" placeholder="مثال: basher.sharrah" />
+        </div>
+        <div class="field">
+          <label for="regPass">كلمة المرور *</label>
+          <input id="regPass" type="password" required minlength="4" autocomplete="new-password" placeholder="4 أحرف أو أكثر" />
+        </div>
+        <div class="field">
+          <label for="regPassConfirm">تأكيد كلمة المرور *</label>
+          <input id="regPassConfirm" type="password" required minlength="4" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" />
+        </div>
+        <button type="submit" class="btn-success" style="width:100%" id="regBtn">إنشاء الحساب والدخول</button>
+      </form>
+
+      <div id="authMsg" class="msg err"></div>
+      <div class="auth-footer">جميع الحقوق محفوظة © بشير شراح 2026م</div>
+    </div>
   </section>
 
-  <div id="appScreen" class="hidden">
+  <div id="appScreen" class="hidden" style="min-height:100vh; display:flex; flex-direction:column;">
     <header>
       <div class="brand">
         <h1>برامج العمل</h1>
@@ -103,7 +151,7 @@
         <button class="btn-ghost btn-sm" onclick="document.getElementById('csvFile').click()">استيراد CSV</button>
         <input id="csvFile" type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
         <button class="btn-ghost btn-sm" onclick="window.print()">طباعة</button>
-        <button class="btn-ghost btn-sm" onclick="openCredModal()">تغيير الدخول</button>
+        <button class="btn-ghost btn-sm" onclick="openCredModal()">تغيير كلمة المرور</button>
         <button class="btn-danger btn-sm" onclick="logout()">خروج</button>
       </div>
     </header>
@@ -152,7 +200,7 @@
       <section class="panel">
         <div class="controls-row">
           <div class="search-group">
-            <input id="searchInput" type="search" placeholder="بحث..." oninput="renderTable()" />
+            <input id="searchInput" type="search" placeholder="بحث في سجلاتك..." oninput="renderTable()" />
             <select id="filterType" onchange="renderTable()">
               <option value="">كل الأنواع</option>
               <option value="محلي">محلي</option>
@@ -174,16 +222,18 @@
         </div>
       </section>
     </main>
+
+    <footer class="copyright">جميع الحقوق محفوظة © بشير شراح 2026م</footer>
   </div>
 
   <dialog id="credDialog" style="background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:20px; width:min(92vw,380px);">
-    <h3 style="margin:0 0 12px;">تحديث بيانات الدخول</h3>
+    <h3 style="margin:0 0 12px;">تغيير كلمة المرور</h3>
     <div class="field">
-      <label for="newAuthUser">اسم المستخدم الجديد</label>
-      <input id="newAuthUser" type="text" />
+      <label for="oldAuthPass">كلمة المرور الحالية *</label>
+      <input id="oldAuthPass" type="password" />
     </div>
     <div class="field">
-      <label for="newAuthPass">كلمة المرور الجديدة</label>
+      <label for="newAuthPass">كلمة المرور الجديدة *</label>
       <input id="newAuthPass" type="password" />
     </div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
@@ -195,7 +245,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy
+      getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot, query, where
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -208,27 +258,44 @@
       measurementId: "G-WX1YJJK1DT"
     };
 
-    const AUTH_KEY = 'work_programs_auth_v1';
-    const DATA_KEY = 'work_programs_data_v1';
-    const SESSION_KEY = 'work_programs_session_v1';
+    const SESSION_KEY = 'work_programs_active_user_v2';
+    const DATA_PREFIX = 'work_programs_cache_v2_';
     const COLLECTION_NAME = 'work_programs';
+    const USERS_COLLECTION = 'work_programs_users';
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    let currentUser = null;
     let itemsCache = [];
     let unsubscribe = null;
+
+    // تنظيف أي بيانات دخول افتراضية قديمة
+    localStorage.removeItem('work_programs_auth_v1');
+    sessionStorage.removeItem('work_programs_session_v1');
 
     async function sha256(text) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    async function ensureDefaultAuth() {
-      if (!localStorage.getItem(AUTH_KEY)) {
-        const passHash = await sha256('1234');
-        localStorage.setItem(AUTH_KEY, JSON.stringify({ username: 'admin', passHash }));
-      }
+    function normalizeUserId(username) {
+      return username.trim().toLowerCase().replace(/[^a-z0-9._\u0600-\u06FF-]/g, '_');
     }
+
+    function setAuthMsg(text, isOk = false) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text;
+      el.className = isOk ? 'msg ok' : 'msg err';
+    }
+
+    window.switchAuthTab = (mode) => {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      setAuthMsg('');
+    };
 
     function escapeHtml(str = '') {
       return String(str)
@@ -236,85 +303,158 @@
         .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
     }
 
-    function saveLocalBackup(items) {
-      localStorage.setItem(DATA_KEY, JSON.stringify(items));
+    function saveLocalBackup(userId, items) {
+      localStorage.setItem(DATA_PREFIX + userId, JSON.stringify(items));
     }
 
-    function loadLocalBackup() {
-      try { return JSON.parse(localStorage.getItem(DATA_KEY) || '[]'); }
+    function loadLocalBackup(userId) {
+      try { return JSON.parse(localStorage.getItem(DATA_PREFIX + userId) || '[]'); }
       catch { return []; }
     }
 
-    function startSync() {
+    // إنشاء مستخدم جديد
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById('regUser').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const confirmPass = document.getElementById('regPassConfirm').value;
+
+      if (rawName.length < 3) return setAuthMsg('اسم المستخدم يجب أن يكون 3 أحرف على الأقل.');
+      if (rawName.toLowerCase() === 'admin') return setAuthMsg('اسم المستخدم admin محجوز لأسباب أمنية، اختر اسماً خاصاً بك.');
+      if (pass.length < 4) return setAuthMsg('كلمة المرور يجب أن تكون 4 أحرف على الأقل.');
+      if (pass !== confirmPass) return setAuthMsg('كلمتا المرور غير متطابقتين.');
+
+      const userId = normalizeUserId(rawName);
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true;
+      setAuthMsg('جارٍ إنشاء الحساب...', true);
+
+      try {
+        const userRef = doc(db, USERS_COLLECTION, userId);
+        const existing = await getDoc(userRef);
+        if (existing.exists()) {
+          btn.disabled = false;
+          return setAuthMsg('اسم المستخدم مسجل مسبقاً، اختر اسماً آخر أو سجّل الدخول.');
+        }
+
+        const userObj = {
+          userId,
+          displayName: rawName,
+          passHash: await sha256(pass),
+          createdAt: Date.now()
+        };
+        await setDoc(userRef, userObj);
+
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ userId, displayName: rawName }));
+        showApp({ userId, displayName: rawName });
+      } catch (err) {
+        console.error(err);
+        setAuthMsg('تعذر الاتصال بقاعدة البيانات، تأكد من تحديث قواعد Firestore Rules.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // تسجيل الدخول
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const userId = normalizeUserId(rawName);
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      setAuthMsg('جارٍ التحقق...', true);
+
+      try {
+        const snap = await getDoc(doc(db, USERS_COLLECTION, userId));
+        if (!snap.exists()) {
+          btn.disabled = false;
+          return setAuthMsg('المستخدم غير موجود. يمكنك إنشاء حساب جديد من التبويب المجاور.');
+        }
+        const data = snap.data();
+        if ((await sha256(pass)) !== data.passHash) {
+          btn.disabled = false;
+          return setAuthMsg('كلمة المرور غير صحيحة.');
+        }
+
+        const sessionObj = { userId: data.userId, displayName: data.displayName };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+        setAuthMsg('');
+        showApp(sessionObj);
+      } catch (err) {
+        console.error(err);
+        setAuthMsg('خطأ في الاتصال بالسحابة، حاول مرة أخرى.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function startSync(userObj) {
       const badge = document.getElementById('syncBadge');
-      itemsCache = loadLocalBackup();
+      itemsCache = loadLocalBackup(userObj.userId);
       renderTable();
 
       if (unsubscribe) unsubscribe();
-      const q = query(collection(db, COLLECTION_NAME), orderBy('updatedAt', 'desc'));
+      // جلب سجلات هذا المستخدم فقط (عزل كامل بين المستخدمين)
+      const q = query(collection(db, COLLECTION_NAME), where('ownerId', '==', userObj.userId));
       unsubscribe = onSnapshot(q, (snap) => {
         badge.textContent = 'متصل بـ Firestore';
-        itemsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        saveLocalBackup(itemsCache);
+        itemsCache = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        saveLocalBackup(userObj.userId, itemsCache);
         renderTable();
       }, (err) => {
-        badge.textContent = 'تعذر المزامنة (محلي)';
+        badge.textContent = 'وضع محلي (تعذر المزامنة)';
         console.error(err);
       });
     }
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      await ensureDefaultAuth();
-      const auth = JSON.parse(localStorage.getItem(AUTH_KEY));
-      const u = document.getElementById('authUser').value.trim();
-      const p = document.getElementById('authPass').value;
-      if (u === auth.username && (await sha256(p)) === auth.passHash) {
-        sessionStorage.setItem(SESSION_KEY, u);
-        showApp(u);
-      } else {
-        document.getElementById('authError').textContent = 'بيانات الدخول غير صحيحة.';
-      }
-    });
-
-    function showApp(user) {
+    function showApp(userObj) {
+      currentUser = userObj;
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('currentUserBadge').textContent = `المستخدم: ${user}`;
-      startSync();
+      document.getElementById('currentUserBadge').textContent = `المستخدم: ${userObj.displayName}`;
+      startSync(userObj);
     }
 
     window.logout = () => {
       if (unsubscribe) unsubscribe();
-      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      itemsCache = [];
       location.reload();
     };
 
     window.openCredModal = () => {
-      const auth = JSON.parse(localStorage.getItem(AUTH_KEY));
-      document.getElementById('newAuthUser').value = auth.username;
+      document.getElementById('oldAuthPass').value = '';
       document.getElementById('newAuthPass').value = '';
       document.getElementById('credDialog').showModal();
     };
 
     window.saveCreds = async () => {
-      const u = document.getElementById('newAuthUser').value.trim();
-      const p = document.getElementById('newAuthPass').value;
-      const cur = JSON.parse(localStorage.getItem(AUTH_KEY));
-      if (!u) return alert('أدخل اسم المستخدم');
-      const passHash = p ? await sha256(p) : cur.passHash;
-      localStorage.setItem(AUTH_KEY, JSON.stringify({ username: u, passHash }));
-      sessionStorage.setItem(SESSION_KEY, u);
-      document.getElementById('currentUserBadge').textContent = `المستخدم: ${u}`;
+      if (!currentUser) return;
+      const oldP = document.getElementById('oldAuthPass').value;
+      const newP = document.getElementById('newAuthPass').value;
+      if (!oldP || newP.length < 4) return alert('أدخل كلمة المرور الحالية وكلمة مرور جديدة (4 أحرف على الأقل).');
+
+      const userRef = doc(db, USERS_COLLECTION, currentUser.userId);
+      const snap = await getDoc(userRef);
+      if (!snap.exists() || (await sha256(oldP)) !== snap.data().passHash) {
+        return alert('كلمة المرور الحالية غير صحيحة.');
+      }
+      await setDoc(userRef, { ...snap.data(), passHash: await sha256(newP) });
       document.getElementById('credDialog').close();
-      alert('تم التحديث.');
+      alert('تم تحديث كلمة المرور بنجاح.');
     };
 
     document.getElementById('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!currentUser) return;
       const id = document.getElementById('editId').value || crypto.randomUUID();
       const record = {
         id,
+        ownerId: currentUser.userId,
         siteName: document.getElementById('siteName').value.trim(),
         progType: document.getElementById('progType').value,
         siteUrl: document.getElementById('siteUrl').value.trim(),
@@ -323,7 +463,6 @@
         features: document.getElementById('features').value.trim(),
         updatedAt: Date.now()
       };
-
       await setDoc(doc(db, COLLECTION_NAME, id), record);
       resetForm();
     });
@@ -374,10 +513,10 @@
         const blob = `${item.siteName} ${item.progType} ${item.siteUrl} ${item.username} ${item.features}`.toLowerCase();
         return matchType && (!q || blob.includes(q));
       });
-      document.getElementById('countLabel').textContent = `عدد السجلات: ${list.length}`;
+      document.getElementById('countLabel').textContent = `عدد سجلاتك: ${list.length}`;
       const tbody = document.getElementById('tableBody');
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">لا توجد سجلات مطابقة.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">لا توجد سجلات محفوظة لهذا الحساب بعد.</td></tr>`;
         return;
       }
       tbody.innerHTML = list.map((item, i) => `
@@ -407,11 +546,12 @@
       const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'برامج_العمل.csv';
+      a.download = `برامج_العمل_${currentUser?.displayName || 'user'}.csv`;
       a.click();
     };
 
     window.importCSV = async (e) => {
+      if (!currentUser) return;
       const file = e.target.files[0];
       if (!file) return;
       const text = await file.text();
@@ -429,6 +569,7 @@
         if (!p[0]) continue;
         const rec = {
           id: crypto.randomUUID(),
+          ownerId: currentUser.userId,
           siteName: p[0] || '',
           progType: p[1] === 'قاعدة بيانات' ? 'قاعدة بيانات' : 'محلي',
           siteUrl: p[2] || '',
@@ -442,11 +583,10 @@
       e.target.value = '';
     };
 
-    (async () => {
-      await ensureDefaultAuth();
-      const sessionUser = sessionStorage.getItem(SESSION_KEY);
-      if (sessionUser) showApp(sessionUser);
-    })();
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (saved && saved.userId) showApp(saved);
+    } catch {}
   </script>
 </body>
 </html>
